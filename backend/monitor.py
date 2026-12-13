@@ -2,6 +2,7 @@
 import psutil
 import time
 from datetime import datetime
+from pathlib import Path
 
 
 def get_status(value, warning, critical):
@@ -13,20 +14,18 @@ def get_status(value, warning, critical):
         return "NORMAL"
 
 
-def monitor_system():
-
-    # Collect system metrics
+def collect_metrics():
+    """Return one system metrics snapshot as a JSON-ready dictionary."""
     cpu = psutil.cpu_percent(interval=1)
     ram = psutil.virtual_memory().percent
-    disk = psutil.disk_usage("C:\\").percent
+    disk = psutil.disk_usage(Path.home().anchor).percent
 
     # Detect potential incidents
     cpu_status = get_status(cpu, 70, 90)
     ram_status = get_status(ram, 75, 90)
     disk_status = get_status(disk, 80, 95)
 
-    # Collect current date and time
-    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    timestamp = datetime.now().astimezone().isoformat(timespec="seconds")
 
     # Determine overall system health
     statuses = [cpu_status, ram_status, disk_status]
@@ -38,16 +37,31 @@ def monitor_system():
     else:
         overall_status = "HEALTHY"
 
-    # Display monitoring report
+    return {
+        "timestamp": timestamp,
+        "status": overall_status,
+        "metrics": {
+            "cpu": {"usage_percent": cpu, "status": cpu_status},
+            "memory": {"usage_percent": ram, "status": ram_status},
+            "disk": {"usage_percent": disk, "status": disk_status},
+        },
+    }
+
+
+def monitor_system():
+    """Print a metrics snapshot for the original command-line monitor."""
+    snapshot = collect_metrics()
+    metrics = snapshot["metrics"]
+
     print("=" * 50)
     print("DEVOPS COPILOT AI - SYSTEM MONITOR")
     print("=" * 50)
 
-    print(f"Timestamp   : {timestamp}")
-    print(f"CPU Usage   : {cpu}% | {cpu_status}")
-    print(f"RAM Usage   : {ram}% | {ram_status}")
-    print(f"Disk Usage  : {disk}% | {disk_status}")
-    print(f"System Health: {overall_status}")
+    print(f"Timestamp   : {snapshot['timestamp']}")
+    print(f"CPU Usage   : {metrics['cpu']['usage_percent']}% | {metrics['cpu']['status']}")
+    print(f"RAM Usage   : {metrics['memory']['usage_percent']}% | {metrics['memory']['status']}")
+    print(f"Disk Usage  : {metrics['disk']['usage_percent']}% | {metrics['disk']['status']}")
+    print(f"System Health: {snapshot['status']}")
 
     print("=" * 50)
 
