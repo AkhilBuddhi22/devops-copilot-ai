@@ -19,3 +19,7 @@ dist/
 
 # VS Code settings
 .vscode/
+# Rotating logs and testing cache
+logs/
+*.log.*
+.pytest_cache/
