@@ -1,12 +1,15 @@
 from datetime import datetime
 from collections import deque
 from threading import Lock
+from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, Query, HTTPException
+
+import database
 
 from monitor import collect_metrics
 from application_monitor import check_application
-from logger import LOG_FILE
+from logger import logger, LOG_FILE
 
 from incident_engine import (
     run_incident_detection,
@@ -15,21 +18,48 @@ from incident_engine import (
 )
 
 
+# Application startup and shutdown lifecycle
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+
+    database.initialize_database()
+
+    logger.info(
+        "SQLite database initialized successfully"
+    )
+
+    logger.info(
+        "DevOps Copilot AI API started"
+    )
+
+    yield
+
+    logger.info(
+        "DevOps Copilot AI API stopped"
+    )
+
+
+# FastAPI application configuration
 app = FastAPI(
     title="DevOps Copilot AI API",
     description=(
-        "Intelligent System Monitoring and "
-        "Incident Management API"
+        "Intelligent System Monitoring, "
+        "Persistent Incident Management "
+        "and Historical Metrics API"
     ),
-    version="0.3.0"
+    version="0.4.0",
+    lifespan=lifespan
 )
 
 
-# Prevent overlapping incident detection requests
+# Prevent overlapping incident detection runs
 detection_lock = Lock()
 
 
-# Welcome endpoint
+# ==========================================
+# GENERAL ENDPOINTS
+# ==========================================
+
 @app.get("/", tags=["General"])
 def home() -> dict:
 
@@ -41,17 +71,24 @@ def home() -> dict:
         "endpoints": {
             "health": "/health",
             "metrics": "/metrics",
+            "metrics_history": "/metrics/history",
+            "metrics_collect": "/metrics/collect",
             "application_health": "/applications/health",
             "logs": "/logs",
             "incident_detection": "/incidents/detect",
             "incidents": "/incidents",
             "incident_summary": "/incidents/summary",
+            "incident_details": "/incidents/{incident_id}",
+            "database_statistics": "/database/stats",
             "documentation": "/docs"
         }
     }
 
 
-# Backend health endpoint
+# ==========================================
+# HEALTH ENDPOINTS
+# ==========================================
+
 @app.get("/health", tags=["Health"])
 def health() -> dict:
 
@@ -64,24 +101,76 @@ def health() -> dict:
     }
 
 
-# System metrics endpoint
+# ==========================================
+# SYSTEM MONITORING ENDPOINTS
+# ==========================================
+
 @app.get("/metrics", tags=["Monitoring"])
 def metrics() -> dict:
 
     return collect_metrics()
 
 
-# Application monitoring endpoint
-@app.get("/applications/health", tags=["Applications"])
+@app.post("/metrics/collect", tags=["Monitoring"])
+def collect_and_store_metrics() -> dict:
+
+    snapshot = collect_metrics()
+
+    record_id = database.save_metrics(
+        snapshot
+    )
+
+    return {
+        "message": "Metrics collected successfully",
+        "record_id": record_id,
+        "snapshot": snapshot
+    }
+
+
+@app.get("/metrics/history", tags=["Monitoring"])
+def metrics_history(
+    limit: int = Query(
+        default=100,
+        ge=1,
+        le=1000
+    )
+) -> dict:
+
+    history = database.get_metrics_history(
+        limit=limit
+    )
+
+    return {
+        "total_records": len(history),
+        "limit": limit,
+        "metrics_history": history
+    }
+
+
+# ==========================================
+# APPLICATION MONITORING ENDPOINTS
+# ==========================================
+
+@app.get(
+    "/applications/health",
+    tags=["Applications"]
+)
 def application_health() -> dict:
 
     return check_application()
 
 
-# Application logs endpoint
+# ==========================================
+# LOG MANAGEMENT ENDPOINTS
+# ==========================================
+
 @app.get("/logs", tags=["Logs"])
 def get_logs(
-    limit: int = Query(default=50, ge=1, le=200)
+    limit: int = Query(
+        default=50,
+        ge=1,
+        le=200
+    )
 ) -> dict:
 
     if not LOG_FILE.exists():
@@ -91,15 +180,24 @@ def get_logs(
             "logs": []
         }
 
-    with LOG_FILE.open("r", encoding="utf-8") as file:
+    with LOG_FILE.open(
+        "r",
+        encoding="utf-8"
+    ) as file:
 
-        recent_logs = deque(file, maxlen=limit)
+        recent_logs = deque(
+            file,
+            maxlen=limit
+        )
 
     logs = []
 
     for line in recent_logs:
 
-        parts = line.strip().split(" | ", 2)
+        parts = line.strip().split(
+            " | ",
+            2
+        )
 
         if len(parts) == 3:
 
@@ -115,8 +213,14 @@ def get_logs(
     }
 
 
-# Trigger incident detection
-@app.post("/incidents/detect", tags=["Incidents"])
+# ==========================================
+# INCIDENT MANAGEMENT ENDPOINTS
+# ==========================================
+
+@app.post(
+    "/incidents/detect",
+    tags=["Incidents"]
+)
 def detect_incidents() -> dict:
 
     with detection_lock:
@@ -124,8 +228,10 @@ def detect_incidents() -> dict:
         return run_incident_detection()
 
 
-# Retrieve all incidents
-@app.get("/incidents", tags=["Incidents"])
+@app.get(
+    "/incidents",
+    tags=["Incidents"]
+)
 def list_incidents() -> dict:
 
     with detection_lock:
@@ -138,10 +244,47 @@ def list_incidents() -> dict:
         }
 
 
-# Retrieve incident summary
-@app.get("/incidents/summary", tags=["Incidents"])
+@app.get(
+    "/incidents/summary",
+    tags=["Incidents"]
+)
 def incident_summary() -> dict:
 
     with detection_lock:
 
         return get_incident_summary()
+
+
+@app.get(
+    "/incidents/{incident_id}",
+    tags=["Incidents"]
+)
+def incident_details(
+    incident_id: str
+) -> dict:
+
+    incident = database.get_incident_by_id(
+        incident_id
+    )
+
+    if incident is None:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Incident not found"
+        )
+
+    return incident
+
+
+# ==========================================
+# DATABASE MANAGEMENT ENDPOINTS
+# ==========================================
+
+@app.get(
+    "/database/stats",
+    tags=["Database"]
+)
+def database_statistics() -> dict:
+
+    return database.get_database_statistics()

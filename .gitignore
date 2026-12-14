@@ -23,3 +23,7 @@ dist/
 logs/
 *.log.*
 .pytest_cache/
+
+*.db-wal
+*.db-shm
+*.db-journal

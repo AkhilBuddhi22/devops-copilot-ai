@@ -1,22 +1,15 @@
-from datetime import datetime
-from uuid import uuid4
-from threading import Lock
-from copy import deepcopy
 import json
+
+from datetime import datetime
+
+import database
 
 from monitor import collect_metrics
 from application_monitor import check_application
 from logger import logger
 
 
-# In-memory incident storage
-incidents = {}
-
-# Prevent concurrent updates
-incident_lock = Lock()
-
-
-# System resource thresholds
+# System monitoring thresholds
 THRESHOLDS = {
     "cpu": {
         "warning": 70,
@@ -41,12 +34,6 @@ def get_timestamp():
     )
 
 
-def generate_incident_id():
-    """Generate a unique incident ID."""
-
-    return f"INC-{uuid4().hex.upper()}"
-
-
 def create_or_update_incident(
     incident_key,
     title,
@@ -57,77 +44,26 @@ def create_or_update_incident(
     threshold,
     message
 ):
-    """Create a new incident or update an existing incident."""
+    """Create or update a persistent incident."""
 
-    timestamp = get_timestamp()
+    incident = database.create_or_update_incident(
+        incident_key=incident_key,
+        title=title,
+        severity=severity,
+        category=category,
+        affected_resource=affected_resource,
+        current_value=current_value,
+        threshold=threshold,
+        message=message
+    )
 
-    with incident_lock:
+    incident_id = incident["incident_id"]
 
-        # Find an existing open incident
-        existing = next(
-            (
-                incident
-                for incident in incidents.values()
-                if incident["incident_key"] == incident_key
-                and incident["status"] == "OPEN"
-            ),
-            None
-        )
-
-        # Prevent duplicate incidents
-        if existing:
-
-            previous_severity = existing["severity"]
-
-            existing.update({
-                "title": title,
-                "severity": severity,
-                "current_value": current_value,
-                "threshold": threshold,
-                "message": message,
-                "updated_at": timestamp,
-                "occurrences": existing["occurrences"] + 1
-            })
-
-            if previous_severity != severity:
-
-                log_message = (
-                    f"Incident severity changed: "
-                    f"{existing['incident_id']} | {severity}"
-                )
-
-                if severity == "CRITICAL":
-                    logger.critical(log_message)
-                else:
-                    logger.warning(log_message)
-
-            return deepcopy(existing)
-
-        # Create a new incident
-        incident = {
-            "incident_id": generate_incident_id(),
-            "incident_key": incident_key,
-            "title": title,
-            "severity": severity,
-            "category": category,
-            "status": "OPEN",
-            "affected_resource": affected_resource,
-            "current_value": current_value,
-            "threshold": threshold,
-            "message": message,
-            "created_at": timestamp,
-            "updated_at": timestamp,
-            "resolved_at": None,
-            "occurrences": 1
-        }
-
-        # Store incident using its unique ID
-        incidents[incident["incident_id"]] = incident
+    if incident["occurrences"] == 1:
 
         log_message = (
-            f"Incident created: "
-            f"{incident['incident_id']} | "
-            f"{severity} | {title}"
+            f"Incident created: {incident_id} "
+            f"| {severity} | {title}"
         )
 
         if severity == "CRITICAL":
@@ -135,41 +71,39 @@ def create_or_update_incident(
         else:
             logger.warning(log_message)
 
-        return deepcopy(incident)
+    else:
+
+        logger.info(
+            f"Incident updated: {incident_id} "
+            f"| {severity} "
+            f"| Occurrences: {incident['occurrences']}"
+        )
+
+    return incident
 
 
 def resolve_incident(incident_key):
-    """Resolve an incident when the resource becomes healthy."""
+    """Resolve an existing persistent incident."""
 
-    with incident_lock:
+    incident = database.resolve_incident(
+        incident_key
+    )
 
-        for incident in incidents.values():
+    if incident:
 
-            if (
-                incident["incident_key"] == incident_key
-                and incident["status"] == "OPEN"
-            ):
+        logger.info(
+            f"Incident resolved: "
+            f"{incident['incident_id']}"
+        )
 
-                timestamp = get_timestamp()
-
-                incident["status"] = "RESOLVED"
-                incident["resolved_at"] = timestamp
-                incident["updated_at"] = timestamp
-
-                logger.info(
-                    f"Incident resolved: "
-                    f"{incident['incident_id']}"
-                )
-
-                return deepcopy(incident)
-
-    return None
+    return incident
 
 
 def detect_system_incidents(snapshot=None):
     """Detect CPU, memory and disk incidents."""
 
     if snapshot is None:
+
         snapshot = collect_metrics()
 
     metrics = snapshot["metrics"]
@@ -179,26 +113,27 @@ def detect_system_incidents(snapshot=None):
         value = metrics[resource]["usage_percent"]
 
         resource_name = (
-            "CPU" if resource == "cpu"
+            "CPU"
+            if resource == "cpu"
             else resource.capitalize()
         )
 
-        # Critical resource utilization
         if value >= thresholds["critical"]:
 
             severity = "CRITICAL"
+
             threshold = thresholds["critical"]
 
-        # Warning resource utilization
         elif value >= thresholds["warning"]:
 
             severity = "WARNING"
+
             threshold = thresholds["warning"]
 
-        # Resource is healthy
         else:
 
             resolve_incident(resource)
+
             continue
 
         create_or_update_incident(
@@ -210,24 +145,27 @@ def detect_system_incidents(snapshot=None):
             current_value=value,
             threshold=threshold,
             message=(
-                f"{resource_name} utilization is {value}%, "
-                f"reaching or exceeding the {threshold}% threshold"
+                f"{resource_name} utilization is "
+                f"{value}%, reaching or exceeding "
+                f"the {threshold}% threshold"
             )
         )
 
 
 def detect_application_incidents(snapshot=None):
-    """Detect application outages and slow responses."""
+    """Detect application outages and latency issues."""
 
     if snapshot is None:
+
         snapshot = check_application()
 
     status = snapshot["status"]
 
-    # Application is unavailable
     if status == "DOWN":
 
-        resolve_incident("application_latency")
+        resolve_incident(
+            "application_latency"
+        )
 
         create_or_update_incident(
             incident_key="application_outage",
@@ -240,10 +178,11 @@ def detect_application_incidents(snapshot=None):
             message=snapshot["message"]
         )
 
-    # Application response is slow
     elif status == "WARNING":
 
-        resolve_incident("application_outage")
+        resolve_incident(
+            "application_outage"
+        )
 
         create_or_update_incident(
             incident_key="application_latency",
@@ -256,77 +195,77 @@ def detect_application_incidents(snapshot=None):
             message=snapshot["message"]
         )
 
-    # Application is healthy
     elif status == "HEALTHY":
 
-        resolve_incident("application_outage")
-        resolve_incident("application_latency")
+        resolve_incident(
+            "application_outage"
+        )
+
+        resolve_incident(
+            "application_latency"
+        )
 
 
 def get_incidents():
-    """Return all stored incidents."""
+    """Retrieve persistent incident history."""
 
-    with incident_lock:
-
-        return deepcopy(list(incidents.values()))
+    return database.get_incidents()
 
 
 def get_incident_summary():
-    """Generate incident statistics."""
+    """Retrieve incident statistics from SQLite."""
 
-    all_incidents = get_incidents()
-
-    open_incidents = [
-        incident
-        for incident in all_incidents
-        if incident["status"] == "OPEN"
-    ]
-
-    return {
-        "total_incidents": len(all_incidents),
-
-        "open_incidents": len(open_incidents),
-
-        "resolved_incidents": sum(
-            incident["status"] == "RESOLVED"
-            for incident in all_incidents
-        ),
-
-        "critical_incidents": sum(
-            incident["severity"] == "CRITICAL"
-            for incident in open_incidents
-        ),
-
-        "warning_incidents": sum(
-            incident["severity"] == "WARNING"
-            for incident in open_incidents
-        )
-    }
+    return database.get_incident_summary()
 
 
 def run_incident_detection():
-    """Run complete system and application incident detection."""
+    """Collect metrics and detect persistent incidents."""
 
-    detect_system_incidents()
+    # Collect system metrics once
+    system_snapshot = collect_metrics()
 
-    detect_application_incidents()
+    # Store historical metrics
+    metrics_record_id = database.save_metrics(
+        system_snapshot
+    )
+
+    # Detect system incidents
+    detect_system_incidents(
+        system_snapshot
+    )
+
+    # Detect application incidents
+    application_snapshot = check_application()
+
+    detect_application_incidents(
+        application_snapshot
+    )
 
     return {
         "timestamp": get_timestamp(),
+        "metrics_record_id": metrics_record_id,
         "summary": get_incident_summary(),
         "incidents": get_incidents()
     }
 
 
-# Standalone incident detection test
 if __name__ == "__main__":
+
+    database.initialize_database()
 
     result = run_incident_detection()
 
-    print("\nDEVOPS COPILOT AI - INCIDENT REPORT")
+    print(
+        "\nDEVOPS COPILOT AI - INCIDENT REPORT"
+    )
 
     print("=" * 60)
 
-    print(json.dumps(result, indent=4))
+    print(
+        json.dumps(
+            result,
+            indent=4
+        )
+    )
 
     print("=" * 60)
