@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Query, HTTPException
 
 import database
+import ai_repository
 
 from monitor import collect_metrics
 from application_monitor import check_application
@@ -22,7 +23,8 @@ from ai_engine import (
     AIEngineError,
     AIConfigurationError,
     AIServiceError,
-    AIResponseError
+    AIResponseError,
+    AIEvidenceError
 )
 
 
@@ -35,19 +37,29 @@ async def lifespan(app: FastAPI):
 
     database.initialize_database()
 
+    ai_repository.initialize_ai_table()
+
     logger.info(
         "SQLite database initialized successfully"
+    )
+
+    logger.info(
+        "AI analysis repository initialized successfully"
     )
 
     logger.info(
         "DevOps Copilot AI API started"
     )
 
-    yield
+    try:
 
-    logger.info(
-        "DevOps Copilot AI API stopped"
-    )
+        yield
+
+    finally:
+
+        logger.info(
+            "DevOps Copilot AI API stopped"
+        )
 
 
 # ==========================================
@@ -59,10 +71,11 @@ app = FastAPI(
     description=(
         "Intelligent System Monitoring, "
         "Persistent Incident Management, "
-        "Historical Metrics and "
-        "AI-Powered Incident Analysis API"
+        "Historical Metrics, "
+        "Evidence-Based AI Incident Analysis "
+        "and AI Analysis History API"
     ),
-    version="0.5.0",
+    version="0.6.0",
     lifespan=lifespan
 )
 
@@ -80,22 +93,56 @@ def home() -> dict:
 
     return {
         "project": "DevOps Copilot AI",
+
         "message": "Welcome to DevOps Copilot AI",
+
         "version": app.version,
+
         "status": "running",
+
         "endpoints": {
             "health": "/health",
+
             "metrics": "/metrics",
+
             "metrics_history": "/metrics/history",
+
             "metrics_collect": "/metrics/collect",
+
             "application_health": "/applications/health",
+
             "logs": "/logs",
+
             "incident_detection": "/incidents/detect",
+
             "incidents": "/incidents",
+
             "incident_summary": "/incidents/summary",
+
             "incident_details": "/incidents/{incident_id}",
-            "incident_analysis": "/incidents/{incident_id}/analyze",
+
+            "incident_analysis": (
+                "/incidents/{incident_id}/analyze"
+            ),
+
+            "incident_analysis_history": (
+                "/incidents/{incident_id}/analyses"
+            ),
+
+            "latest_incident_analysis": (
+                "/incidents/{incident_id}/analyses/latest"
+            ),
+
+            "all_ai_analyses": "/analyses",
+
+            "ai_analysis_statistics": "/analyses/stats",
+
+            "ai_analysis_details": (
+                "/analyses/{analysis_id}"
+            ),
+
             "database_statistics": "/database/stats",
+
             "documentation": "/docs"
         }
     }
@@ -110,7 +157,9 @@ def health() -> dict:
 
     return {
         "status": "ok",
+
         "service": "devops-copilot-ai",
+
         "timestamp": datetime.now().astimezone().isoformat(
             timespec="seconds"
         )
@@ -138,7 +187,9 @@ def collect_and_store_metrics() -> dict:
 
     return {
         "message": "Metrics collected successfully",
+
         "record_id": record_id,
+
         "snapshot": snapshot
     }
 
@@ -158,7 +209,9 @@ def metrics_history(
 
     return {
         "total_records": len(history),
+
         "limit": limit,
+
         "metrics_history": history
     }
 
@@ -219,12 +272,15 @@ def get_logs(
 
             logs.append({
                 "timestamp": parts[0],
+
                 "level": parts[1],
+
                 "message": parts[2]
             })
 
     return {
         "total_logs": len(logs),
+
         "logs": logs
     }
 
@@ -256,6 +312,7 @@ def list_incidents() -> dict:
 
         return {
             "total_incidents": len(incidents),
+
             "incidents": incidents
         }
 
@@ -294,7 +351,7 @@ def incident_details(
 
 
 # ==========================================
-# AI INCIDENT ANALYSIS ENDPOINTS
+# GENERATE AND SAVE AI INCIDENT ANALYSIS
 # ==========================================
 
 @app.post(
@@ -310,7 +367,7 @@ def generate_incident_analysis(
         incident_id
     )
 
-    # Verify that the incident exists
+    # Verify incident exists
     if incident is None:
 
         raise HTTPException(
@@ -320,14 +377,23 @@ def generate_incident_analysis(
 
     try:
 
-        # Generate structured AI incident analysis
+        # Generate evidence-based AI analysis
         result = analyze_incident(
             incident
         )
 
+        # Save generated report in SQLite
+        saved_analysis = ai_repository.save_analysis(
+            result
+        )
+
         return {
-            "message": "AI incident analysis successful",
-            **result
+            "message": (
+                "AI incident analysis generated "
+                "and saved successfully"
+            ),
+
+            **saved_analysis
         }
 
     except AIConfigurationError:
@@ -351,12 +417,169 @@ def generate_incident_analysis(
             detail="AI service returned an invalid response"
         )
 
+    except AIEvidenceError:
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to collect incident evidence"
+        )
+
     except AIEngineError:
 
         raise HTTPException(
             status_code=500,
             detail="Incident analysis failed"
         )
+
+
+# ==========================================
+# INCIDENT AI ANALYSIS HISTORY
+# ==========================================
+
+@app.get(
+    "/incidents/{incident_id}/analyses",
+    tags=["AI Analysis"]
+)
+def incident_analysis_history(
+    incident_id: str,
+
+    limit: int = Query(
+        default=20,
+        ge=1,
+        le=100
+    )
+) -> dict:
+
+    incident = database.get_incident_by_id(
+        incident_id
+    )
+
+    if incident is None:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Incident not found"
+        )
+
+    analyses = ai_repository.get_incident_analyses(
+        incident_id,
+        limit=limit
+    )
+
+    return {
+        "incident_id": incident_id,
+
+        "total_analyses": len(analyses),
+
+        "limit": limit,
+
+        "analyses": analyses
+    }
+
+
+# ==========================================
+# LATEST INCIDENT AI ANALYSIS
+# ==========================================
+
+@app.get(
+    "/incidents/{incident_id}/analyses/latest",
+    tags=["AI Analysis"]
+)
+def latest_incident_analysis(
+    incident_id: str
+) -> dict:
+
+    incident = database.get_incident_by_id(
+        incident_id
+    )
+
+    if incident is None:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Incident not found"
+        )
+
+    analysis = ai_repository.get_latest_analysis(
+        incident_id
+    )
+
+    if analysis is None:
+
+        raise HTTPException(
+            status_code=404,
+            detail="No AI analysis found for this incident"
+        )
+
+    return analysis
+
+
+# ==========================================
+# ALL AI ANALYSES
+# ==========================================
+
+@app.get(
+    "/analyses",
+    tags=["AI Analysis"]
+)
+def list_ai_analyses(
+    limit: int = Query(
+        default=20,
+        ge=1,
+        le=100
+    )
+) -> dict:
+
+    analyses = ai_repository.get_all_analyses(
+        limit=limit
+    )
+
+    return {
+        "total_analyses": len(analyses),
+
+        "limit": limit,
+
+        "analyses": analyses
+    }
+
+
+# ==========================================
+# AI ANALYSIS STATISTICS
+# ==========================================
+
+@app.get(
+    "/analyses/stats",
+    tags=["AI Analysis"]
+)
+def ai_analysis_statistics() -> dict:
+
+    return ai_repository.get_analysis_statistics()
+
+
+# ==========================================
+# GET AI ANALYSIS BY ID
+# ==========================================
+
+@app.get(
+    "/analyses/{analysis_id}",
+    tags=["AI Analysis"]
+)
+def ai_analysis_details(
+    analysis_id: str
+) -> dict:
+
+    analysis = ai_repository.get_analysis_by_id(
+        analysis_id
+    )
+
+    if analysis is None:
+
+        raise HTTPException(
+            status_code=404,
+            detail="AI analysis not found"
+        )
+
+    return analysis
 
 
 # ==========================================
