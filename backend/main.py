@@ -17,8 +17,19 @@ from incident_engine import (
     get_incident_summary
 )
 
+from ai_engine import (
+    analyze_incident,
+    AIEngineError,
+    AIConfigurationError,
+    AIServiceError,
+    AIResponseError
+)
 
-# Application startup and shutdown lifecycle
+
+# ==========================================
+# APPLICATION LIFECYCLE
+# ==========================================
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
 
@@ -39,15 +50,19 @@ async def lifespan(app: FastAPI):
     )
 
 
-# FastAPI application configuration
+# ==========================================
+# FASTAPI APPLICATION CONFIGURATION
+# ==========================================
+
 app = FastAPI(
     title="DevOps Copilot AI API",
     description=(
         "Intelligent System Monitoring, "
-        "Persistent Incident Management "
-        "and Historical Metrics API"
+        "Persistent Incident Management, "
+        "Historical Metrics and "
+        "AI-Powered Incident Analysis API"
     ),
-    version="0.4.0",
+    version="0.5.0",
     lifespan=lifespan
 )
 
@@ -79,6 +94,7 @@ def home() -> dict:
             "incidents": "/incidents",
             "incident_summary": "/incidents/summary",
             "incident_details": "/incidents/{incident_id}",
+            "incident_analysis": "/incidents/{incident_id}/analyze",
             "database_statistics": "/database/stats",
             "documentation": "/docs"
         }
@@ -275,6 +291,72 @@ def incident_details(
         )
 
     return incident
+
+
+# ==========================================
+# AI INCIDENT ANALYSIS ENDPOINTS
+# ==========================================
+
+@app.post(
+    "/incidents/{incident_id}/analyze",
+    tags=["AI Analysis"]
+)
+def generate_incident_analysis(
+    incident_id: str
+) -> dict:
+
+    # Retrieve incident from SQLite
+    incident = database.get_incident_by_id(
+        incident_id
+    )
+
+    # Verify that the incident exists
+    if incident is None:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Incident not found"
+        )
+
+    try:
+
+        # Generate structured AI incident analysis
+        result = analyze_incident(
+            incident
+        )
+
+        return {
+            "message": "AI incident analysis successful",
+            **result
+        }
+
+    except AIConfigurationError:
+
+        raise HTTPException(
+            status_code=503,
+            detail="AI service is not configured"
+        )
+
+    except AIServiceError:
+
+        raise HTTPException(
+            status_code=503,
+            detail="AI service is temporarily unavailable"
+        )
+
+    except AIResponseError:
+
+        raise HTTPException(
+            status_code=502,
+            detail="AI service returned an invalid response"
+        )
+
+    except AIEngineError:
+
+        raise HTTPException(
+            status_code=500,
+            detail="Incident analysis failed"
+        )
 
 
 # ==========================================
