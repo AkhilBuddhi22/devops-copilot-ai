@@ -5,7 +5,11 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Query, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
 
+from prometheus_middleware import PrometheusMiddleware
+
+from prometheus_metrics import get_prometheus_metrics
 import database
 import ai_repository
 
@@ -115,6 +119,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# ==========================================
+# PROMETHEUS MONITORING MIDDLEWARE
+# ==========================================
+
+app.add_middleware(PrometheusMiddleware)
+
 # Prevent overlapping incident detection runs
 detection_lock = Lock()
 
@@ -139,6 +149,8 @@ def home() -> dict:
             "health": "/health",
 
             "metrics": "/metrics",
+
+            "prometheus_metrics": "/metrics/prometheus",
 
             "metrics_history": "/metrics/history",
 
@@ -209,7 +221,21 @@ def health() -> dict:
 def metrics() -> dict:
 
     return collect_metrics()
+# ==========================================
+# PROMETHEUS METRICS EXPORTER
+# ==========================================
 
+@app.get("/metrics/prometheus", tags=["Prometheus"])
+def prometheus_metrics():
+
+    data, content_type = get_prometheus_metrics()
+
+    return Response(
+        content=data,
+        headers={
+            "Content-Type": content_type
+        }
+    )
 
 @app.post("/metrics/collect", tags=["Monitoring"])
 def collect_and_store_metrics() -> dict:

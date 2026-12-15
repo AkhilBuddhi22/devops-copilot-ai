@@ -1,0 +1,84 @@
+groups:
+  - name: infrastructure_alerts
+
+    rules:
+      - alert: HighCPUUsage
+        expr: devops_cpu_usage_percent >= 70 and devops_cpu_usage_percent < 90
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU utilization"
+          description: "CPU utilization is {{ $value }}%."
+
+      - alert: CriticalCPUUsage
+        expr: devops_cpu_usage_percent >= 90
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical CPU utilization"
+          description: "CPU utilization is {{ $value }}%."
+
+      - alert: HighMemoryUsage
+        expr: devops_memory_usage_percent >= 75 and devops_memory_usage_percent < 90
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory utilization"
+          description: "Memory utilization is {{ $value }}%."
+
+      - alert: CriticalMemoryUsage
+        expr: devops_memory_usage_percent >= 90
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical memory utilization"
+          description: "Memory utilization is {{ $value }}%."
+
+      - alert: HighDiskUsage
+        expr: devops_disk_usage_percent >= 80
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High disk utilization"
+          description: "Disk utilization is {{ $value }}%."
+
+  - name: application_alerts
+
+    rules:
+      - alert: BackendUnavailable
+        expr: up{job="devops-copilot-backend"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "DevOps Copilot backend unavailable"
+          description: "Prometheus cannot scrape the FastAPI backend."
+
+      - alert: HighAPIErrorRate
+        expr: |
+          (
+            sum(rate(devops_http_requests_total{status_code=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(devops_http_requests_total[5m])), 0.000001)
+          ) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High API server error rate"
+          description: "More than 5% of API requests are returning server errors."
+
+      - alert: MetricsCollectionStale
+        expr: |
+          time() - devops_metrics_last_collection_timestamp_seconds > 60
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Background metrics collection is stale"
+          description: "No successful metrics collection for {{ $value }} seconds."

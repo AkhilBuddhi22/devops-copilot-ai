@@ -3,6 +3,12 @@ import asyncio
 from monitor import collect_metrics
 from database import save_metrics
 from logger import logger
+from database import get_incident_summary
+from prometheus_metrics import update_incident_metrics
+from prometheus_metrics import (
+    update_system_metrics,
+    record_collection_failure,
+)
 
 
 # ==========================================
@@ -22,9 +28,15 @@ def collect_and_save_metrics():
 
     record_id = save_metrics(snapshot)
 
+    update_system_metrics(snapshot)
+
     return record_id
 
+def refresh_incident_metrics():
 
+    summary = get_incident_summary()
+
+    update_incident_metrics(summary)
 # ==========================================
 # BACKGROUND METRICS COLLECTOR
 # ==========================================
@@ -115,8 +127,22 @@ class MetricsCollector:
 
             except Exception:
 
+                record_collection_failure()
+
                 logger.exception(
                     "Background metrics collection failed"
+                )
+
+            try:
+
+                await asyncio.to_thread(
+                    refresh_incident_metrics
+                )
+
+            except Exception:
+
+                logger.exception(
+                    "Prometheus incident metrics refresh failed"
                 )
 
             if self._stop_event.is_set():
@@ -132,7 +158,6 @@ class MetricsCollector:
             except TimeoutError:
 
                 continue
-
 
 # ==========================================
 # STANDALONE COLLECTOR

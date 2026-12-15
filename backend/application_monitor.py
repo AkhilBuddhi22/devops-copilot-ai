@@ -1,18 +1,27 @@
 import time
 import json
 import requests
+
 from datetime import datetime
 
 from logger import logger
 from config import APP_NAME, APP_HEALTH_URL
+from prometheus_metrics import update_application_metrics
 
 
-# Application configuration
+# ==========================================
+# APPLICATION CONFIGURATION
+# ==========================================
+
 APP_URL = APP_HEALTH_URL
 
 TIMEOUT = 5
 WARNING_RESPONSE_TIME = 500
 
+
+# ==========================================
+# APPLICATION HEALTH MONITORING
+# ==========================================
 
 def check_application() -> dict:
     """Check application availability and response time."""
@@ -24,13 +33,12 @@ def check_application() -> dict:
     start_time = time.perf_counter()
 
     try:
-        # Send HTTP request
+
         response = requests.get(
             APP_URL,
             timeout=TIMEOUT
         )
 
-        # Calculate response time in milliseconds
         response_time = round(
             (time.perf_counter() - start_time) * 1000,
             2
@@ -38,14 +46,15 @@ def check_application() -> dict:
 
         status_code = response.status_code
 
-        # Determine application health
         if not 200 <= status_code < 300:
+
             status = "DOWN"
             message = f"Unexpected HTTP status {status_code}"
 
             logger.error(f"{APP_NAME}: {message}")
 
         elif response_time >= WARNING_RESPONSE_TIME:
+
             status = "WARNING"
             message = "Application response is slow"
 
@@ -54,6 +63,7 @@ def check_application() -> dict:
             )
 
         else:
+
             status = "HEALTHY"
             message = "Application is running normally"
 
@@ -62,7 +72,7 @@ def check_application() -> dict:
                 f"{response_time} ms"
             )
 
-        return {
+        result = {
             "timestamp": timestamp,
             "application": APP_NAME,
             "url": APP_URL,
@@ -72,19 +82,25 @@ def check_application() -> dict:
             "message": message
         }
 
+        update_application_metrics(result)
+
+        return result
+
     except requests.exceptions.Timeout:
+
         message = "Application request timed out"
 
     except requests.exceptions.ConnectionError:
+
         message = "Unable to connect to application"
 
     except requests.exceptions.RequestException:
+
         message = "Application request failed"
 
-    # Log failed requests
     logger.error(f"{APP_NAME}: {message}")
 
-    return {
+    result = {
         "timestamp": timestamp,
         "application": APP_NAME,
         "url": APP_URL,
@@ -94,8 +110,15 @@ def check_application() -> dict:
         "message": message
     }
 
+    update_application_metrics(result)
 
-# Test application monitoring
+    return result
+
+
+# ==========================================
+# STANDALONE APPLICATION MONITOR
+# ==========================================
+
 if __name__ == "__main__":
 
     result = check_application()
