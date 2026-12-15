@@ -1,10 +1,70 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import { Construction } from 'lucide-react'
+import { lazy, Suspense } from 'react'
+
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+} from 'react-router-dom'
+
+import {
+  Construction,
+  LoaderCircle,
+} from 'lucide-react'
 
 import DashboardLayout from './layouts/DashboardLayout'
-import Dashboard from './pages/Dashboard'
-import Monitoring from './pages/Monitoring'
-import Incidents from './pages/Incidents'
+
+
+// ==========================================
+// LAZY-LOADED APPLICATION PAGES
+// ==========================================
+
+const Dashboard = lazy(
+  () => import('./pages/Dashboard')
+)
+
+const Monitoring = lazy(
+  () => import('./pages/Monitoring')
+)
+
+const Incidents = lazy(
+  () => import('./pages/Incidents')
+)
+
+
+// ==========================================
+// PAGE LOADING INDICATOR
+// ==========================================
+
+function PageLoader() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex min-h-64 flex-col items-center justify-center gap-4 rounded-2xl border border-slate-800 bg-slate-900 p-12"
+    >
+
+      <LoaderCircle
+        size={36}
+        className="animate-spin text-blue-400"
+        aria-hidden="true"
+      />
+
+      <p className="text-sm font-medium text-slate-300">
+        Loading workspace...
+      </p>
+
+      <p className="text-xs text-slate-500">
+        Preparing the requested monitoring module.
+      </p>
+
+    </div>
+  )
+}
+
+
+// ==========================================
+// PLACEHOLDER PAGE
+// ==========================================
 
 function PlaceholderPage({ title }) {
   return (
@@ -27,6 +87,11 @@ function PlaceholderPage({ title }) {
   )
 }
 
+
+// ==========================================
+// APPLICATION ROUTING
+// ==========================================
+
 function App() {
   return (
     <BrowserRouter>
@@ -35,41 +100,66 @@ function App() {
 
         <Route path="/" element={<DashboardLayout />}>
 
-          <Route index element={<Dashboard />} />
+          <Route
+            index
+            element={
+              <Suspense fallback={<PageLoader />}>
+                <Dashboard />
+              </Suspense>
+            }
+          />
 
           <Route
             path="monitoring"
-            element={<Monitoring />}
+            element={
+              <Suspense fallback={<PageLoader />}>
+                <Monitoring />
+              </Suspense>
+            }
           />
 
           <Route
             path="incidents"
-            element={<Incidents />}
+            element={
+              <Suspense fallback={<PageLoader />}>
+                <Incidents />
+              </Suspense>
+            }
           />
 
           <Route
             path="ai-analysis"
-            element={<PlaceholderPage title="AI Analysis" />}
+            element={
+              <PlaceholderPage title="AI Analysis" />
+            }
           />
 
           <Route
             path="applications"
-            element={<PlaceholderPage title="Applications" />}
+            element={
+              <PlaceholderPage title="Applications" />
+            }
           />
 
           <Route
             path="logs"
-            element={<PlaceholderPage title="System Logs" />}
+            element={
+              <PlaceholderPage title="System Logs" />
+            }
           />
 
           <Route
             path="settings"
-            element={<PlaceholderPage title="Settings" />}
+            element={
+              <PlaceholderPage title="Settings" />
+            }
           />
 
           <Route
             path="*"
-            element={<PlaceholderPage title="Page Not Found" />}
+            element={
+              <PlaceholderPage title="Page Not Found" />
+            }
           />
 
         </Route>

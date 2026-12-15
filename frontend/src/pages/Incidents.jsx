@@ -91,10 +91,14 @@ function Incidents() {
     })
   }, [incidents, search, severity, status, resource])
 
+  // Retrieve the currently selected incident
+
   const selectedIncident = incidents.find(
     (incident) =>
       incident.incident_id === selectedIncidentId
   )
+
+  // Reset all incident filters
 
   function resetFilters() {
     setSearch('')
@@ -111,6 +115,7 @@ function Incidents() {
       <div className="flex flex-wrap items-center justify-between gap-4">
 
         <div>
+
           <div className="mb-2 flex items-center gap-2 text-sm text-blue-400">
 
             <ShieldAlert size={17} />
@@ -126,6 +131,7 @@ function Incidents() {
           <p className="mt-2 text-sm text-slate-400">
             Detect, monitor and investigate infrastructure incidents.
           </p>
+
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -151,9 +157,16 @@ function Incidents() {
           >
 
             {detecting ? (
-              <RefreshCw size={17} className="animate-spin" />
+
+              <RefreshCw
+                size={17}
+                className="animate-spin"
+              />
+
             ) : (
+
               <ScanLine size={17} />
+
             )}
 
             {detecting
@@ -217,18 +230,25 @@ function Incidents() {
           className="flex items-start gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-400"
         >
 
-          <AlertTriangle size={19} className="shrink-0" />
+          <AlertTriangle
+            size={19}
+            className="shrink-0"
+          />
 
           <div>
+
             <p className="font-semibold">
               Unable to refresh incidents
             </p>
 
-            <p className="mt-1">{error}</p>
+            <p className="mt-1">
+              {error}
+            </p>
 
             <p className="mt-1">
               Previously loaded records may be outdated.
             </p>
+
           </div>
 
         </div>
@@ -257,7 +277,9 @@ function Incidents() {
             onClick={clearMessages}
             aria-label="Dismiss error"
           >
+
             <X size={18} />
+
           </button>
 
         </div>
@@ -286,7 +308,9 @@ function Incidents() {
             onClick={clearMessages}
             aria-label="Dismiss message"
           >
+
             <X size={18} />
+
           </button>
 
         </div>
@@ -329,60 +353,21 @@ function Incidents() {
 
       {/* Detailed incident investigation */}
 
-{selectedIncident && (
-  <div className="space-y-6">
-
-    <IncidentDetails
-      incident={selectedIncident}
-      onClose={() => setSelectedIncidentId(null)}
-    />
-
-    <AIInvestigationPanel
-      key={selectedIncident.incident_id}
-      incidentId={selectedIncident.incident_id}
-    />
-
-  </div>
-)}
-
       {selectedIncident && (
 
-        <section className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+        <div className="space-y-6">
 
-          <div className="flex items-center justify-between gap-3">
+          <IncidentDetails
+            incident={selectedIncident}
+            onClose={() => setSelectedIncidentId(null)}
+          />
 
-            <h2 className="text-lg font-semibold text-white">
-              Selected Incident
-            </h2>
+          <AIInvestigationPanel
+            key={selectedIncident.incident_id}
+            incidentId={selectedIncident.incident_id}
+          />
 
-            <button
-              type="button"
-              onClick={() => setSelectedIncidentId(null)}
-              aria-label="Close incident details"
-              className="rounded-lg p-2 text-slate-400 hover:bg-slate-800"
-            >
-              <X size={20} />
-            </button>
-
-          </div>
-
-          <h3 className="mt-4 font-medium text-white">
-            {selectedIncident.title}
-          </h3>
-
-          <p className="mt-2 break-all font-mono text-xs text-slate-500">
-            {selectedIncident.incident_id}
-          </p>
-
-          <p className="mt-3 text-sm text-slate-400">
-            {selectedIncident.message}
-          </p>
-
-          <p className="mt-4 text-xs text-blue-400">
-            Detailed investigation and AI analysis will be added next.
-          </p>
-
-        </section>
+        </div>
 
       )}
 

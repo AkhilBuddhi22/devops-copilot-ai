@@ -1,29 +1,47 @@
-# Python virtual environment
+# Python virtual environments
 venv/
 .venv/
 
 # Python cache
 __pycache__/
 *.pyc
+*.pyo
 
-# Secrets
+# Secrets and environment variables
 .env
+.env.*
+!.env.example
+*.pem
+*.key
 
-# Database and logs
+# Database files
 *.db
-*.log
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
 
-# Frontend dependencies
+# Application logs
+logs/
+*.log
+*.log.*
+
+# Testing and coverage reports
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage/
+coverage.xml
+
+# Frontend dependencies and build files
 node_modules/
 dist/
 
 # VS Code settings
 .vscode/
-# Rotating logs and testing cache
-logs/
-*.log.*
-.pytest_cache/
 
-*.db-wal
-*.db-shm
-*.db-journal
+# Operating system files
+.DS_Store
+Thumbs.db
