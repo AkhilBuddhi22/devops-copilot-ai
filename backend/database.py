@@ -5,11 +5,8 @@ from contextlib import contextmanager
 from datetime import datetime
 from uuid import uuid4
 
+from config import BASE_DIR, DB_PATH
 
-# Database file location
-BASE_DIR = Path(__file__).resolve().parent
-
-DB_PATH = BASE_DIR / "devops_copilot.db"
 
 
 def get_timestamp():
@@ -23,6 +20,12 @@ def get_timestamp():
 @contextmanager
 def get_connection():
     """Create and safely close a database connection."""
+
+    # Ensure the database directory exists
+    Path(DB_PATH).parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
 
     connection = sqlite3.connect(
         DB_PATH,

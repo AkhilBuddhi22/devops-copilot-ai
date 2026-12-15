@@ -1,13 +1,11 @@
 import logging
-from pathlib import Path
 from logging.handlers import RotatingFileHandler
+
+from config import LOG_DIR, LOG_FILE
 
 
 # Create logs directory automatically
-LOG_DIR = Path(__file__).resolve().parent / "logs"
 LOG_DIR.mkdir(parents=True, exist_ok=True)
-
-LOG_FILE = LOG_DIR / "app.log"
 
 
 # Create application logger

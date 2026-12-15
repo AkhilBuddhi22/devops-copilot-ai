@@ -14,6 +14,7 @@ import {
 import MetricCard from '../components/MetricCard'
 import useDashboardData from '../hooks/useDashboardData'
 import HistoricalMetrics from '../components/HistoricalMetrics'
+import MonitoringScope from '../components/MonitoringScope'
 
 function Dashboard() {
   const {
@@ -111,6 +112,10 @@ function Dashboard() {
 
         </div>
       )}
+
+      {/* Monitoring environment */}
+
+      <MonitoringScope environment={metrics?.environment} />
 
       {/* Resource monitoring cards */}
 

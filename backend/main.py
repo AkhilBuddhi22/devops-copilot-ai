@@ -9,6 +9,8 @@ from fastapi.middleware.cors import CORSMiddleware
 import database
 import ai_repository
 
+from config import CORS_ORIGINS, APP_ENV, MONITORING_SCOPE
+
 from monitor import collect_metrics
 from metrics_collector import MetricsCollector
 from application_monitor import check_application
@@ -63,6 +65,14 @@ async def lifespan(app: FastAPI):
         "DevOps Copilot AI API started"
     )
 
+    logger.info(
+        f"Application environment: {APP_ENV}"
+    )
+
+    logger.info(
+        f"Monitoring scope: {MONITORING_SCOPE}"
+    )
+
     try:
 
         yield
@@ -99,15 +109,11 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
+    allow_origins=CORS_ORIGINS,
     allow_credentials=False,
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
-
 
 # Prevent overlapping incident detection runs
 detection_lock = Lock()

@@ -1,0 +1,56 @@
+name: devops-copilot-ai
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+
+    image: devops-copilot-backend:1.0
+
+    restart: unless-stopped
+
+    environment:
+      APP_ENV: docker
+      MONITORING_SCOPE: linux-container-environment
+      DB_PATH: /app/data/devops_copilot.db
+      LOG_DIR: /app/logs
+      APP_HEALTH_URL: http://127.0.0.1:8000/health
+      CORS_ORIGINS: http://localhost:8080,http://127.0.0.1:8080
+
+    ports:
+      - "127.0.0.1:8001:8000"
+
+    volumes:
+      - database_data:/app/data
+      - application_logs:/app/logs
+
+    networks:
+      - devops-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+
+    image: devops-copilot-frontend:1.0
+
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8080:80"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    networks:
+      - devops-network
+
+volumes:
+  database_data:
+  application_logs:
+
+networks:
+  devops-network:
+    driver: bridge

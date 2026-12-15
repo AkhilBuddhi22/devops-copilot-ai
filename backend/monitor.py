@@ -1,8 +1,10 @@
-
 import psutil
 import time
+import platform
+
 from datetime import datetime
 from pathlib import Path
+from config import APP_ENV, MONITORING_SCOPE
 
 
 def get_status(value, warning, critical):
@@ -16,6 +18,7 @@ def get_status(value, warning, critical):
 
 def collect_metrics():
     """Return one system metrics snapshot as a JSON-ready dictionary."""
+
     cpu = psutil.cpu_percent(interval=1)
     ram = psutil.virtual_memory().percent
     disk = psutil.disk_usage(Path.home().anchor).percent
@@ -25,7 +28,9 @@ def collect_metrics():
     ram_status = get_status(ram, 75, 90)
     disk_status = get_status(disk, 80, 95)
 
-    timestamp = datetime.now().astimezone().isoformat(timespec="seconds")
+    timestamp = datetime.now().astimezone().isoformat(
+        timespec="seconds"
+    )
 
     # Determine overall system health
     statuses = [cpu_status, ram_status, disk_status]
@@ -40,33 +45,65 @@ def collect_metrics():
     return {
         "timestamp": timestamp,
         "status": overall_status,
+        "environment": {
+            "app_env": APP_ENV,
+            "monitoring_scope": MONITORING_SCOPE,
+            "operating_system": platform.system(),
+        },
         "metrics": {
-            "cpu": {"usage_percent": cpu, "status": cpu_status},
-            "memory": {"usage_percent": ram, "status": ram_status},
-            "disk": {"usage_percent": disk, "status": disk_status},
+            "cpu": {
+                "usage_percent": cpu,
+                "status": cpu_status,
+            },
+            "memory": {
+                "usage_percent": ram,
+                "status": ram_status,
+            },
+            "disk": {
+                "usage_percent": disk,
+                "status": disk_status,
+            },
         },
     }
 
 
 def monitor_system():
     """Print a metrics snapshot for the original command-line monitor."""
+
     snapshot = collect_metrics()
     metrics = snapshot["metrics"]
+    environment = snapshot["environment"]
 
     print("=" * 50)
     print("DEVOPS COPILOT AI - SYSTEM MONITOR")
     print("=" * 50)
 
-    print(f"Timestamp   : {snapshot['timestamp']}")
-    print(f"CPU Usage   : {metrics['cpu']['usage_percent']}% | {metrics['cpu']['status']}")
-    print(f"RAM Usage   : {metrics['memory']['usage_percent']}% | {metrics['memory']['status']}")
-    print(f"Disk Usage  : {metrics['disk']['usage_percent']}% | {metrics['disk']['status']}")
-    print(f"System Health: {snapshot['status']}")
+    print(f"Timestamp    : {snapshot['timestamp']}")
+    print(f"Environment  : {environment['app_env']}")
+    print(f"Scope        : {environment['monitoring_scope']}")
+    print(f"OS           : {environment['operating_system']}")
 
+    print(
+        f"CPU Usage    : {metrics['cpu']['usage_percent']}% "
+        f"| {metrics['cpu']['status']}"
+    )
+
+    print(
+        f"RAM Usage    : {metrics['memory']['usage_percent']}% "
+        f"| {metrics['memory']['status']}"
+    )
+
+    print(
+        f"Disk Usage   : {metrics['disk']['usage_percent']}% "
+        f"| {metrics['disk']['status']}"
+    )
+
+    print(f"System Health: {snapshot['status']}")
     print("=" * 50)
 
 
 if __name__ == "__main__":
+
     print("Starting DevOps Copilot AI...")
     print("Press Ctrl+C to stop monitoring.\n")
 

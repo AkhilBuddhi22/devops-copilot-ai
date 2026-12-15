@@ -4,11 +4,11 @@ import requests
 from datetime import datetime
 
 from logger import logger
+from config import APP_NAME, APP_HEALTH_URL
 
 
 # Application configuration
-APP_NAME = "DevOps Copilot AI"
-APP_URL = "http://127.0.0.1:8000/health"
+APP_URL = APP_HEALTH_URL
 
 TIMEOUT = 5
 WARNING_RESPONSE_TIME = 500
