@@ -13,6 +13,7 @@ import {
 
 import MetricCard from '../components/MetricCard'
 import useDashboardData from '../hooks/useDashboardData'
+import HistoricalMetrics from '../components/HistoricalMetrics'
 
 function Dashboard() {
   const {
@@ -48,13 +49,9 @@ function Dashboard() {
       {/* Page heading */}
 
       <div>
-
         <div className="flex items-center gap-2 text-sm text-blue-400">
-
           <Activity size={16} />
-
           Infrastructure Overview
-
         </div>
 
         <h1 className="mt-2 text-3xl font-bold text-white">
@@ -65,13 +62,11 @@ function Dashboard() {
           Monitor system performance, detect incidents and
           explore AI-powered troubleshooting recommendations.
         </p>
-
       </div>
 
       {/* Dashboard connection status */}
 
       {loading ? (
-
         <div className="flex items-center gap-3 rounded-xl border border-blue-500/20 bg-blue-500/5 p-4">
 
           <RefreshCw className="h-5 w-5 shrink-0 animate-spin text-blue-400" />
@@ -81,9 +76,7 @@ function Dashboard() {
           </p>
 
         </div>
-
       ) : error ? (
-
         <div className="flex items-center gap-3 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4">
 
           <AlertTriangle className="h-5 w-5 shrink-0 text-amber-400" />
@@ -93,9 +86,7 @@ function Dashboard() {
           </p>
 
         </div>
-
       ) : (
-
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
 
           <div className="flex items-center gap-3">
@@ -109,7 +100,6 @@ function Dashboard() {
           </div>
 
           {lastUpdated && (
-
             <div className="flex items-center gap-2 text-xs text-slate-400">
 
               <Clock size={14} />
@@ -117,11 +107,9 @@ function Dashboard() {
               Last updated: {lastUpdated.toLocaleTimeString()}
 
             </div>
-
           )}
 
         </div>
-
       )}
 
       {/* Resource monitoring cards */}
@@ -235,13 +223,11 @@ function Dashboard() {
             </h3>
 
             <p className="mt-4 text-xs text-slate-500">
-
               Response time: {
                 typeof application?.response_time_ms === 'number'
                   ? `${application.response_time_ms.toFixed(1)} ms`
                   : '--'
               }
-
             </p>
 
           </div>
@@ -250,29 +236,9 @@ function Dashboard() {
 
       </section>
 
-      {/* Historical chart placeholder */}
+      {/* Historical performance charts */}
 
-      <section className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
-
-        <h2 className="text-lg font-semibold text-white">
-          Resource Utilization Trends
-        </h2>
-
-        <p className="mt-1 text-sm text-slate-500">
-          Historical CPU, memory and disk performance
-        </p>
-
-        <div className="flex h-64 flex-col items-center justify-center">
-
-          <Activity className="mb-4 h-12 w-12 text-slate-700" />
-
-          <p className="text-sm text-slate-400">
-            Historical charts coming in Day 9
-          </p>
-
-        </div>
-
-      </section>
+      <HistoricalMetrics />
 
     </div>
   )

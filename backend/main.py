@@ -10,6 +10,7 @@ import database
 import ai_repository
 
 from monitor import collect_metrics
+from metrics_collector import MetricsCollector
 from application_monitor import check_application
 from logger import logger, LOG_FILE
 
@@ -36,8 +37,10 @@ from ai_engine import (
 @asynccontextmanager
 async def lifespan(app: FastAPI):
 
+    # Initialize SQLite database
     database.initialize_database()
 
+    # Initialize AI analysis repository
     ai_repository.initialize_ai_table()
 
     logger.info(
@@ -47,6 +50,14 @@ async def lifespan(app: FastAPI):
     logger.info(
         "AI analysis repository initialized successfully"
     )
+
+    # Initialize automatic metrics collector
+    collector = MetricsCollector(interval=10)
+
+    app.state.metrics_collector = collector
+
+    # Start background monitoring
+    await collector.start()
 
     logger.info(
         "DevOps Copilot AI API started"
@@ -58,11 +69,12 @@ async def lifespan(app: FastAPI):
 
     finally:
 
+        # Gracefully stop background monitoring
+        await collector.stop()
+
         logger.info(
             "DevOps Copilot AI API stopped"
         )
-
-
 # ==========================================
 # FASTAPI APPLICATION CONFIGURATION
 # ==========================================
