@@ -448,7 +448,7 @@ describe('Settings API', () => {
     const settings = {
       application: {
         name: 'DevOps Copilot AI',
-        version: '0.6.0',
+        version: '1.0.0',
       },
       security: {
         settings_read_only: true,

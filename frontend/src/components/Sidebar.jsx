@@ -177,7 +177,7 @@ function Sidebar({ isOpen, onClose }) {
           </div>
 
           <p className="mt-4 text-center text-xs text-slate-600">
-            DevOps Copilot AI v0.6.0
+            DevOps Copilot AI v1.0.0
           </p>
 
         </div>

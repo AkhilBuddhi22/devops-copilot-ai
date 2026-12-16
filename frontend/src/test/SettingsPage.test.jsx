@@ -13,7 +13,7 @@ const createSettings = () => ({
 
   application: {
     name: 'DevOps Copilot AI',
-    version: '0.6.0',
+    version: '1.0.0',
     environment: 'development',
     operating_system: 'Windows',
     python_version: '3.12.10',
@@ -170,7 +170,7 @@ describe('Settings page', () => {
       renderSettings()
 
       expect(
-        screen.getAllByText('v0.6.0').length,
+        screen.getAllByText('v1.0.0').length,
       ).toBeGreaterThan(0)
     })
 
@@ -439,7 +439,7 @@ describe('Settings page', () => {
       ).toBeInTheDocument()
 
       expect(
-        screen.getAllByText('v0.6.0').length,
+        screen.getAllByText('v1.0.0').length,
       ).toBeGreaterThan(0)
     })
 

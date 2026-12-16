@@ -295,7 +295,7 @@ class TestApplicationSettings(unittest.TestCase):
 
     def setUp(self):
         self.settings = get_application_settings(
-            application_version="0.6.0"
+            application_version="1.0.0"
         )
 
     def test_response_structure(self):
@@ -331,7 +331,7 @@ class TestApplicationSettings(unittest.TestCase):
     def test_application_version(self):
         self.assertEqual(
             self.settings["application"]["version"],
-            "0.6.0"
+            "1.0.0"
         )
 
     def test_custom_application_version(self):
@@ -364,7 +364,7 @@ class TestApplicationSettings(unittest.TestCase):
 
     def test_custom_collection_interval(self):
         result = get_application_settings(
-            application_version="0.6.0",
+            application_version="1.0.0",
             collection_interval=30
         )
 
@@ -421,7 +421,7 @@ class TestApplicationSettings(unittest.TestCase):
             os.environ,
             {"GEMINI_API_KEY": secret}
         ):
-            result = get_application_settings("0.6.0")
+            result = get_application_settings("1.0.0")
 
         self.assertNotIn(
             secret,

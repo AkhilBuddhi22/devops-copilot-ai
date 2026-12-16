@@ -20,7 +20,7 @@ const createSettings = () => ({
 
   application: {
     name: 'DevOps Copilot AI',
-    version: '0.6.0',
+    version: '1.0.0',
     environment: 'development',
     operating_system: 'Windows',
     python_version: '3.12.10',
