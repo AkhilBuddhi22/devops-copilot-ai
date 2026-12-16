@@ -243,10 +243,10 @@ container recreation.
 |---|---|
 | Application | DevOps Copilot AI |
 | Version | 1.0.0 |
-| Backend Automated Tests | 295 |
+| Backend Automated Tests | 374 |
 | Frontend Automated Tests | 477 |
-| Total Passing Automated Tests | 772 |
-| Backend Statement Coverage | 87% |
+| Total Passing Automated Tests | 851 |
+| Backend Statement Coverage | 91% |
 | Frontend Statement Coverage | 93.55% |
 | Dashboard Modules | 7 |
 | Docker Services | 4 |

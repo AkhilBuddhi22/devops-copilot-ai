@@ -30,7 +30,7 @@ flowchart TD
             B2["Install Backend Dependencies"]
             B3["Dependency Consistency Check"]
             B4["Python Compilation Check"]
-            B5["Run 295 Backend Tests"]
+            B5["Run 374 Backend Tests"]
             B6["Coverage Gate - 80 Percent"]
             B7["Upload Coverage Report"]
 
@@ -186,7 +186,7 @@ Tested functionality includes:
 
 | Coverage Metric | Minimum Required | Local v1.0.0 Result |
 |---|---:|---:|
-| Backend Statements | 80% | 87% |
+| Backend Statements | 80% | 91% |
 | Frontend Statements | 85% | 93.55% |
 | Frontend Branches | 70% | 82.09% |
 | Frontend Functions | 85% | 94.76% |
@@ -196,9 +196,9 @@ Tested functionality includes:
 
 | Component | Tests | Passed | Failed |
 |---|---:|---:|---:|
-| Backend | 295 | 295 | 0 |
+| Backend | 374 | 374 | 0 |
 | Frontend | 477 | 477 | 0 |
-| Total | 772 | 772 | 0 |
+| Total | 851 | 851 | 0 |
 
 These results represent completed local regression runs
 for version 1.0.0.

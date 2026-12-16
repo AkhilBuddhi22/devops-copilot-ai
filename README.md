@@ -10,8 +10,8 @@
 ![Gemini](https://img.shields.io/badge/AI-Google%20Gemini-8E75B2)
 ![Prometheus](https://img.shields.io/badge/Prometheus-Monitoring-E6522C)
 ![Grafana](https://img.shields.io/badge/Grafana-Observability-F46800)
-![Tests](https://img.shields.io/badge/Local%20Tests-772%20Passed-brightgreen)
-![Backend Coverage](https://img.shields.io/badge/Backend%20Coverage-87%25-brightgreen)
+![Tests](https://img.shields.io/badge/Local%20Tests-851%20Passed-brightgreen)
+![Backend Coverage](https://img.shields.io/badge/Backend%20Coverage-91%25-brightgreen)
 ![Frontend Coverage](https://img.shields.io/badge/Frontend%20Coverage-93.55%25-brightgreen)
 
 ## Application Screenshots
@@ -112,10 +112,10 @@ root causes and troubleshooting recommendations.
 | Metric | Achievement |
 |---|---:|
 | Application Version | 1.0.0 |
-| Passing Automated Tests | 772 |
-| Backend Tests | 295 |
+| Passing Automated Tests | 851 |
+| Backend Tests | 374 |
 | Frontend Tests | 477 |
-| Backend Statement Coverage | 87% |
+| Backend Statement Coverage | 91% |
 | Frontend Statement Coverage | 93.55% |
 | Dashboard Modules | 7 |
 | Docker Services | 4 |
@@ -619,15 +619,15 @@ tests for backend and frontend functionality.
 
 | Component | Tests Passed | Failed |
 |---|---:|---:|
-| Backend | 295 | 0 |
+| Backend | 374 | 0 |
 | Frontend | 477 | 0 |
-| Total | 772 | 0 |
+| Total | 851 | 0 |
 
 ### Code Coverage
 
 | Metric | Required | Local Result |
 |---|---:|---:|
-| Backend Statements | 80% | 87% |
+| Backend Statements | 80% | 91% |
 | Frontend Statements | 85% | 93.55% |
 | Frontend Branches | 70% | 82.09% |
 | Frontend Functions | 85% | 94.76% |

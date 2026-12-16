@@ -80,6 +80,25 @@ class TestAIEngine(unittest.TestCase):
             self.mock_response
         )
 
+        # Isolate AI engine tests from live monitoring and SQLite.
+        self.mock_evidence = {
+            "incident_id": self.incident["incident_id"],
+            "evidence_quality": {
+                "coverage": "LOW"
+            }
+        }
+
+        self.evidence_patch = patch(
+            "ai_engine.collect_incident_evidence",
+            return_value=self.mock_evidence
+        )
+
+        self.mock_evidence_collector = self.evidence_patch.start()
+
+        self.addCleanup(
+            self.evidence_patch.stop
+        )
+
         # Prevent real Gemini API calls
         self.client_patch = patch(
             "ai_engine.genai.Client",
