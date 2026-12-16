@@ -489,14 +489,14 @@ describe('AnalysisHistory', () => {
     ).toBeInTheDocument()
   })
 
-  it('marks the first report as latest', () => {
+it('does not display a misleading latest badge', () => {
     render(
       <AnalysisHistory analyses={reports} />
     )
 
-    expect(
-      screen.getAllByText('Latest')
-    ).toHaveLength(1)
+expect(
+  screen.queryByText('Latest')
+).not.toBeInTheDocument()
   })
 
   it('calls the report selection handler', () => {

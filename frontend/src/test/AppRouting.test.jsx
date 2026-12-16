@@ -1,4 +1,4 @@
-﻿import {
+import {
   describe,
   it,
   expect,
@@ -42,8 +42,28 @@ vi.mock('../pages/Incidents', () => ({
     <h1>Mock Incidents Page</h1>
   ),
 }))
+vi.mock('../pages/AIAnalysis', () => ({
+  default: () => (
+    <h1>Mock AI Analysis Page</h1>
+  ),
+}))
+vi.mock('../pages/ApplicationHealth', () => ({
+  default: () => (
+    <h1>Mock Application Health Page</h1>
+  ),
+}))
+vi.mock('../pages/SystemLogs', () => ({
+  default: () => (
+    <h1>Mock System Logs Page</h1>
+  ),
+}))
 
 
+vi.mock('../pages/Settings', () => ({
+  default: () => (
+    <h1>Mock Settings Page</h1>
+  ),
+}))
 // ==========================================
 // MOCK BACKEND HEALTH API
 // ==========================================
@@ -214,33 +234,86 @@ describe('Application routing', () => {
 
     await expectBackendOnline()
   })
+it('renders the AI Analysis route', async () => {
+  renderApp('/ai-analysis')
 
-  it.each([
-    ['/ai-analysis', 'AI Analysis'],
-    ['/applications', 'Applications'],
-    ['/logs', 'System Logs'],
-    ['/settings', 'Settings'],
-  ])(
-    'renders the placeholder route %s',
-    async (path, title) => {
-      renderApp(path)
+  expect(
+    await screen.findByRole('heading', {
+      name: 'Mock AI Analysis Page',
+    })
+  ).toBeInTheDocument()
 
-      expect(
-        screen.getByRole('heading', {
-          name: title,
-          exact: true,
-        })
-      ).toBeInTheDocument()
+  expect(
+    getNavigationLink('AI Analysis')
+  ).toHaveAttribute('aria-current', 'page')
 
-      expect(
-        screen.getByText(
-          'This module is currently under development.'
-        )
-      ).toBeInTheDocument()
+  await expectBackendOnline()
+})
+it('renders the Application Health route', async () => {
+  renderApp('/applications')
 
-      await expectBackendOnline()
-    }
-  )
+  expect(
+    await screen.findByRole('heading', {
+      name: 'Mock Application Health Page',
+    })
+  ).toBeInTheDocument()
+
+  expect(
+    getNavigationLink('Application Health')
+  ).toHaveAttribute('aria-current', 'page')
+
+  expect(
+    screen.queryByText(
+      'This module is currently under development.'
+    )
+  ).not.toBeInTheDocument()
+
+  await expectBackendOnline()
+})
+
+it('renders the System Logs route', async () => {
+  renderApp('/logs')
+
+  expect(
+    await screen.findByRole('heading', {
+      name: 'Mock System Logs Page',
+    })
+  ).toBeInTheDocument()
+
+  expect(
+    getNavigationLink('System Logs')
+  ).toHaveAttribute('aria-current', 'page')
+
+  expect(
+    screen.queryByText(
+      'This module is currently under development.'
+    )
+  ).not.toBeInTheDocument()
+
+  await expectBackendOnline()
+})
+
+  it('renders the Settings page', async () => {
+    renderApp('/settings')
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Mock Settings Page',
+      })
+    ).toBeInTheDocument()
+
+    expect(
+      getNavigationLink('Settings')
+    ).toHaveAttribute('aria-current', 'page')
+
+    expect(
+      screen.queryByText(
+        'This module is currently under development.'
+      )
+    ).not.toBeInTheDocument()
+
+    await expectBackendOnline()
+  })
 
   it('renders a fallback for an unknown route', async () => {
     renderApp('/unknown-page')

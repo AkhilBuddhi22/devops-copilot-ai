@@ -96,7 +96,10 @@ function AnalysisHistory({
           className="mt-5 flex items-start gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-400"
         >
 
-          <AlertTriangle size={19} className="shrink-0" />
+          <AlertTriangle
+            size={19}
+            className="shrink-0"
+          />
 
           <div>
 
@@ -135,7 +138,10 @@ function AnalysisHistory({
 
         <div className="flex min-h-48 flex-col items-center justify-center text-center">
 
-          <Inbox size={44} className="text-slate-600" />
+          <Inbox
+            size={44}
+            className="text-slate-600"
+          />
 
           <h3 className="mt-4 font-medium text-white">
             No AI analyses available
@@ -153,7 +159,7 @@ function AnalysisHistory({
 
         <div className="mt-5 space-y-3">
 
-          {analyses.map((report, index) => {
+          {analyses.map((report) => {
             const isSelected =
               selectedAnalysisId === report.analysis_id
 
@@ -187,21 +193,9 @@ function AnalysisHistory({
 
                     <div>
 
-                      <div className="flex flex-wrap items-center gap-2">
-
-                        <h3 className="font-medium text-white">
-                          Incident Analysis
-                        </h3>
-
-                        {index === 0 && (
-
-                          <span className="rounded-full bg-emerald-500/10 px-2 py-1 text-xs text-emerald-400">
-                            Latest
-                          </span>
-
-                        )}
-
-                      </div>
+                      <h3 className="font-medium text-white">
+                        Incident Analysis
+                      </h3>
 
                       <p className="mt-2 flex items-center gap-2 text-xs text-slate-400">
 

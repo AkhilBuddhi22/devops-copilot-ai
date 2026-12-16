@@ -74,3 +74,16 @@ CORS_ORIGINS = [
     ).split(",")
     if origin.strip()
 ]
+
+# ==========================================
+# INFRASTRUCTURE MONITORING THRESHOLDS
+# ==========================================
+
+CPU_WARNING_THRESHOLD = 70
+CPU_CRITICAL_THRESHOLD = 90
+
+MEMORY_WARNING_THRESHOLD = 75
+MEMORY_CRITICAL_THRESHOLD = 90
+
+DISK_WARNING_THRESHOLD = 80
+DISK_CRITICAL_THRESHOLD = 95

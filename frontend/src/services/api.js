@@ -160,4 +160,14 @@ export async function getDatabaseStatistics() {
   return response.data
 }
 
+
+// ==========================================
+// SETTINGS API
+// ==========================================
+
+export async function getSettings() {
+  const response = await api.get('/settings')
+  return response.data
+}
+
 export default api

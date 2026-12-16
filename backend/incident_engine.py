@@ -10,19 +10,31 @@ from logger import logger
 
 
 # System monitoring thresholds
+from config import (
+    CPU_WARNING_THRESHOLD,
+    CPU_CRITICAL_THRESHOLD,
+    MEMORY_WARNING_THRESHOLD,
+    MEMORY_CRITICAL_THRESHOLD,
+    DISK_WARNING_THRESHOLD,
+    DISK_CRITICAL_THRESHOLD,
+)
+
+from application_monitor import WARNING_RESPONSE_TIME
+
+
 THRESHOLDS = {
     "cpu": {
-        "warning": 70,
-        "critical": 90
+        "warning": CPU_WARNING_THRESHOLD,
+        "critical": CPU_CRITICAL_THRESHOLD,
     },
     "memory": {
-        "warning": 75,
-        "critical": 90
+        "warning": MEMORY_WARNING_THRESHOLD,
+        "critical": MEMORY_CRITICAL_THRESHOLD,
     },
     "disk": {
-        "warning": 80,
-        "critical": 95
-    }
+        "warning": DISK_WARNING_THRESHOLD,
+        "critical": DISK_CRITICAL_THRESHOLD,
+    },
 }
 
 
@@ -191,7 +203,7 @@ def detect_application_incidents(snapshot=None):
             category="APPLICATION",
             affected_resource=snapshot["application"],
             current_value=snapshot["response_time_ms"],
-            threshold=500,
+            threshold=WARNING_RESPONSE_TIME,
             message=snapshot["message"]
         )
 

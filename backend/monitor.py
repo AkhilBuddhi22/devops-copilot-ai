@@ -4,7 +4,16 @@ import platform
 
 from datetime import datetime
 from pathlib import Path
-from config import APP_ENV, MONITORING_SCOPE
+from config import (
+    APP_ENV,
+    MONITORING_SCOPE,
+    CPU_WARNING_THRESHOLD,
+    CPU_CRITICAL_THRESHOLD,
+    MEMORY_WARNING_THRESHOLD,
+    MEMORY_CRITICAL_THRESHOLD,
+    DISK_WARNING_THRESHOLD,
+    DISK_CRITICAL_THRESHOLD,
+)
 
 
 def get_status(value, warning, critical):
@@ -24,9 +33,9 @@ def collect_metrics():
     disk = psutil.disk_usage(Path.home().anchor).percent
 
     # Detect potential incidents
-    cpu_status = get_status(cpu, 70, 90)
-    ram_status = get_status(ram, 75, 90)
-    disk_status = get_status(disk, 80, 95)
+    cpu_status = get_status(cpu, CPU_WARNING_THRESHOLD, CPU_CRITICAL_THRESHOLD)
+    ram_status = get_status(ram, MEMORY_WARNING_THRESHOLD, MEMORY_CRITICAL_THRESHOLD)
+    disk_status = get_status(disk, DISK_WARNING_THRESHOLD, DISK_CRITICAL_THRESHOLD)
 
     timestamp = datetime.now().astimezone().isoformat(
         timespec="seconds"

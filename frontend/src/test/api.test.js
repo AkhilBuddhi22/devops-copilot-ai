@@ -41,6 +41,7 @@ import api, {
   getAnalysisStatistics,
   getAnalysisDetails,
   getDatabaseStatistics,
+  getSettings,
 } from '../services/api'
 
 
@@ -426,6 +427,57 @@ describe('API error handling', () => {
     await expect(
       generateIncidentAnalysis('INC-TEST-001')
     ).rejects.toBe(error)
+  })
+
+})
+
+// ==========================================
+// SETTINGS API
+// ==========================================
+
+describe('Settings API', () => {
+
+  it('retrieves application settings using GET', async () => {
+    const result = await getSettings()
+
+    expect(mockApi.get).toHaveBeenCalledWith('/settings')
+    expect(result).toEqual(mockData)
+  })
+
+  it('returns the configuration response data', async () => {
+    const settings = {
+      application: {
+        name: 'DevOps Copilot AI',
+        version: '0.6.0',
+      },
+      security: {
+        settings_read_only: true,
+        automatic_remediation: false,
+      },
+    }
+
+    mockApi.get.mockResolvedValueOnce({
+      data: settings,
+    })
+
+    const result = await getSettings()
+
+    expect(result).toEqual(settings)
+  })
+
+  it('does not use POST for configuration retrieval', async () => {
+    await getSettings()
+
+    expect(mockApi.get).toHaveBeenCalledTimes(1)
+    expect(mockApi.post).not.toHaveBeenCalled()
+  })
+
+  it('propagates Settings API failures', async () => {
+    const error = new Error('Settings unavailable')
+
+    mockApi.get.mockRejectedValueOnce(error)
+
+    await expect(getSettings()).rejects.toBe(error)
   })
 
 })

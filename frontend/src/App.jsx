@@ -13,7 +13,6 @@ import {
 
 import DashboardLayout from './layouts/DashboardLayout'
 
-
 // ==========================================
 // LAZY-LOADED APPLICATION PAGES
 // ==========================================
@@ -30,6 +29,16 @@ const Incidents = lazy(
   () => import('./pages/Incidents')
 )
 
+const AIAnalysis = lazy(
+  () => import('./pages/AIAnalysis')
+)
+
+const ApplicationHealth = lazy(
+  () => import('./pages/ApplicationHealth')
+)
+const SystemLogs = lazy(() => import('./pages/SystemLogs'))
+
+const Settings = lazy(() => import('./pages/Settings'))
 
 // ==========================================
 // PAGE LOADING INDICATOR
@@ -61,7 +70,6 @@ function PageLoader() {
   )
 }
 
-
 // ==========================================
 // PLACEHOLDER PAGE
 // ==========================================
@@ -86,7 +94,6 @@ function PlaceholderPage({ title }) {
     </div>
   )
 }
-
 
 // ==========================================
 // APPLICATION ROUTING
@@ -130,28 +137,36 @@ function App() {
           <Route
             path="ai-analysis"
             element={
-              <PlaceholderPage title="AI Analysis" />
+              <Suspense fallback={<PageLoader />}>
+                <AIAnalysis />
+              </Suspense>
             }
           />
 
           <Route
             path="applications"
             element={
-              <PlaceholderPage title="Applications" />
+              <Suspense fallback={<PageLoader />}>
+                <ApplicationHealth />
+              </Suspense>
             }
           />
 
           <Route
-            path="logs"
-            element={
-              <PlaceholderPage title="System Logs" />
-            }
-          />
+  path="/logs"
+  element={
+    <Suspense fallback={<PageLoader />}>
+      <SystemLogs />
+    </Suspense>
+  }
+/>
 
           <Route
             path="settings"
             element={
-              <PlaceholderPage title="Settings" />
+              <Suspense fallback={<PageLoader />}>
+                <Settings />
+              </Suspense>
             }
           />
 

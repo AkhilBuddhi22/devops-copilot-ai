@@ -17,6 +17,7 @@ from config import CORS_ORIGINS, APP_ENV, MONITORING_SCOPE
 
 from monitor import collect_metrics
 from metrics_collector import MetricsCollector
+from settings_service import get_application_settings
 from application_monitor import check_application
 from logger import logger, LOG_FILE
 
@@ -189,6 +190,7 @@ def home() -> dict:
             ),
 
             "database_statistics": "/database/stats",
+            "settings": "/settings",
 
             "documentation": "/docs"
         }
@@ -654,3 +656,29 @@ def ai_analysis_details(
 def database_statistics() -> dict:
 
     return database.get_database_statistics()
+
+
+# ==========================================
+# SETTINGS ENDPOINT
+# ==========================================
+
+@app.get("/settings", tags=["Settings"])
+def settings() -> dict:
+    """Return read-only application configuration."""
+
+    collector = getattr(
+        app.state,
+        "metrics_collector",
+        None
+    )
+
+    if collector is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Metrics collector is not initialized"
+        )
+
+    return get_application_settings(
+        application_version=app.version,
+        collection_interval=collector.interval,
+    )
