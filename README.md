@@ -10,6 +10,7 @@
 ![Gemini](https://img.shields.io/badge/AI-Google%20Gemini-8E75B2)
 ![Prometheus](https://img.shields.io/badge/Prometheus-Monitoring-E6522C)
 ![Grafana](https://img.shields.io/badge/Grafana-Observability-F46800)
+[![CI Pipeline](https://github.com/AkhilBuddhi22/devops-copilot-ai/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AkhilBuddhi22/devops-copilot-ai/actions/workflows/ci.yml)
 ![Tests](https://img.shields.io/badge/Local%20Tests-851%20Passed-brightgreen)
 ![Backend Coverage](https://img.shields.io/badge/Backend%20Coverage-91%25-brightgreen)
 ![Frontend Coverage](https://img.shields.io/badge/Frontend%20Coverage-93.55%25-brightgreen)
