@@ -1,3 +1,4 @@
+import { PUBLIC_DEMO_MODE } from '../config/demo'
 import { useState } from 'react'
 
 import {
@@ -221,11 +222,15 @@ function AIAnalysis() {
         <div>
 
           <p className="text-sm font-semibold text-purple-400">
-            Evidence-Based AI Investigations
+            {PUBLIC_DEMO_MODE ? 'Sample AI Investigations' : 'Evidence-Based AI Investigations'}
           </p>
 
           <p className="mt-2 text-xs leading-relaxed text-slate-400">
-            Viewing saved investigations does not trigger
+            {PUBLIC_DEMO_MODE ? (
+              'Explore prewritten sample investigations. All evidence is synthetic and no Gemini API requests are made.'
+            ) : (
+              <>
+                Viewing saved investigations does not trigger
             new Gemini API requests. To generate a new
             investigation, visit the{' '}
 
@@ -237,7 +242,8 @@ function AIAnalysis() {
             </Link>
 
             . All remediation actions remain manual.
-
+              </>
+            )}
           </p>
 
         </div>

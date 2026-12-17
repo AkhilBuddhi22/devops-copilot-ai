@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react'
 
+import { PUBLIC_DEMO_MODE } from '../config/demo'
 import useIncidents from '../hooks/useIncidents'
 import IncidentSummary from '../components/IncidentSummary'
 import IncidentFilters from '../components/IncidentFilters'
@@ -129,7 +130,7 @@ function Incidents() {
           </h1>
 
           <p className="mt-2 text-sm text-slate-400">
-            Detect, monitor and investigate infrastructure incidents.
+            {PUBLIC_DEMO_MODE ? 'Explore simulated infrastructure incidents and sample investigations.' : 'Detect, monitor and investigate infrastructure incidents.'}
           </p>
 
         </div>
@@ -152,7 +153,8 @@ function Incidents() {
           <button
             type="button"
             onClick={runDetection}
-            disabled={detecting || loading}
+            disabled={PUBLIC_DEMO_MODE || detecting || loading}
+            title={PUBLIC_DEMO_MODE ? 'Unavailable in public demo mode' : undefined}
             className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
 
@@ -169,9 +171,11 @@ function Incidents() {
 
             )}
 
-            {detecting
-              ? 'Detecting Incidents...'
-              : 'Run Incident Detection'}
+            {PUBLIC_DEMO_MODE
+              ? 'Detection Disabled (Demo)'
+              : detecting
+                ? 'Detecting Incidents...'
+                : 'Run Incident Detection'}
 
           </button>
 
@@ -201,7 +205,7 @@ function Incidents() {
               ? 'Incident data unavailable'
               : loading
                 ? 'Connecting to incident service...'
-                : 'Incident monitoring active'}
+                : (PUBLIC_DEMO_MODE ? 'Sample incident data available' : 'Incident monitoring active')}
 
           </span>
 

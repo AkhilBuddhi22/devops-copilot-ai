@@ -9,6 +9,7 @@ import {
   X,
 } from 'lucide-react'
 
+import { PUBLIC_DEMO_MODE } from '../config/demo'
 import useAIAnalysis from '../hooks/useAIAnalysis'
 import AnalysisHistory from './AnalysisHistory'
 import AIAnalysisReport from './AIAnalysisReport'
@@ -30,7 +31,7 @@ function AIInvestigationPanel({ incidentId }) {
   } = useAIAnalysis(incidentId)
 
   function handleGenerateAnalysis() {
-    if (!incidentId || generating || loading) {
+    if (PUBLIC_DEMO_MODE || !incidentId || generating || loading) {
       return
     }
 
@@ -97,7 +98,8 @@ function AIInvestigationPanel({ incidentId }) {
           <button
             type="button"
             onClick={handleGenerateAnalysis}
-            disabled={generating || loading}
+            disabled={PUBLIC_DEMO_MODE || generating || loading}
+            title={PUBLIC_DEMO_MODE ? 'Unavailable in public demo mode' : undefined}
             className="inline-flex items-center gap-2 rounded-xl bg-purple-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-purple-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
 
@@ -114,9 +116,11 @@ function AIInvestigationPanel({ incidentId }) {
 
             )}
 
-            {generating
-              ? 'Generating Analysis...'
-              : 'Generate AI Analysis'}
+            {PUBLIC_DEMO_MODE
+              ? 'AI Generation Disabled (Demo)'
+              : generating
+                ? 'Generating Analysis...'
+                : 'Generate AI Analysis'}
 
           </button>
 
@@ -145,7 +149,7 @@ function AIInvestigationPanel({ incidentId }) {
             </p>
 
             <p className="mt-2 text-sm font-semibold text-purple-400">
-              Evidence-Based AI
+              {PUBLIC_DEMO_MODE ? 'Synthetic Sample Reports' : 'Evidence-Based AI'}
             </p>
 
           </div>
@@ -178,10 +182,9 @@ function AIInvestigationPanel({ incidentId }) {
           />
 
           <p className="text-xs leading-relaxed text-slate-400">
-            Viewing saved investigations does not trigger
-            additional Gemini API requests. New analyses
-            are generated only after explicit confirmation.
-            AI recommendations should be verified before use.
+            {PUBLIC_DEMO_MODE
+              ? 'Explore prewritten sample investigations. All evidence and recommendations are illustrative. No Gemini API requests are made in public demo mode.'
+              : 'Viewing saved investigations does not trigger additional Gemini API requests. New analyses are generated only after explicit confirmation. AI recommendations should be verified before use.'}
           </p>
 
         </div>

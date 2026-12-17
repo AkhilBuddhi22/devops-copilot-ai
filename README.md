@@ -15,6 +15,37 @@
 ![Backend Coverage](https://img.shields.io/badge/Backend%20Coverage-91%25-brightgreen)
 ![Frontend Coverage](https://img.shields.io/badge/Frontend%20Coverage-93.55%25-brightgreen)
 
+
+## Live Cloud Demo
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Visit_Dashboard-00C7B7?style=for-the-badge&logo=vercel)](https://devops-copilot-ai.vercel.app)
+
+**Explore DevOps Copilot AI online. No login required.**
+
+- [Live Dashboard](https://devops-copilot-ai.vercel.app)
+- [Backend API](https://devops-copilot-ai.onrender.com)
+- [Backend Health Check](https://devops-copilot-ai.onrender.com/health)
+
+### Cloud Deployment
+
+| Component | Technology |
+| --- | --- |
+| Frontend | React, Vite, Vercel |
+| Backend | FastAPI, Render |
+| Database | Temporary SQLite |
+| Dashboard Modules | 7 |
+| Automated Tests | 861 passed |
+| Cloud Security Checks | 6 passed |
+| Base Hosting Cost | $0 within free-tier limits |
+
+The public demo uses synthetic metrics, incidents, logs and sample investigation reports. Live monitoring, incident detection and Gemini generation are disabled.
+
+The full local application supports real monitoring and Gemini-assisted investigation.
+
+> Note: The free Render backend may take 50 seconds or longer to wake up after inactivity.
+
+---
+
 ## Application Screenshots
 
 The following screenshots showcase DevOps Copilot AI v1.0.0 running in local Windows and Docker environments.

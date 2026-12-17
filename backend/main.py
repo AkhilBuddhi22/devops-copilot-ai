@@ -13,7 +13,24 @@ from prometheus_metrics import get_prometheus_metrics
 import database
 import ai_repository
 
-from config import CORS_ORIGINS, APP_ENV, MONITORING_SCOPE
+from config import (
+    CORS_ORIGINS,
+    APP_ENV,
+    MONITORING_SCOPE,
+    PUBLIC_DEMO_MODE,
+)
+
+from demo_security import PublicDemoSecurityMiddleware
+from demo_data import seed_demo_data
+from demo_services import (
+    get_demo_application_health,
+    get_demo_logs,
+    get_demo_settings,
+)
+from demo_metrics import (
+    collect_demo_metrics,
+    generate_demo_history,
+)
 
 from monitor import collect_metrics
 from metrics_collector import MetricsCollector
@@ -44,11 +61,48 @@ from ai_engine import (
 @asynccontextmanager
 async def lifespan(app: FastAPI):
 
+    # Require an isolated database for public demonstrations
+    if PUBLIC_DEMO_MODE:
+        if database.DB_PATH.name != "public-demo.db":
+            raise RuntimeError(
+                "Public demo requires a separate public-demo.db database."
+            )
+
+    if PUBLIC_DEMO_MODE:
+        if database.DB_PATH.exists():
+            raise RuntimeError(
+                "Public demo requires a fresh database at startup."
+            )
+
     # Initialize SQLite database
     database.initialize_database()
 
     # Initialize AI analysis repository
     ai_repository.initialize_ai_table()
+
+    # Initialize synthetic portfolio demonstration data
+    if PUBLIC_DEMO_MODE:
+        if any(
+            not item["incident_key"].startswith("demo_")
+            for item in database.get_incidents()
+        ):
+            raise RuntimeError(
+                "Non-demo incidents found in public database."
+            )
+
+        if any(
+            item["analysis_type"] != "DEMO_SAMPLE"
+            for item in ai_repository.get_all_analyses(limit=100)
+        ):
+            raise RuntimeError(
+                "Non-demo reports found in public database."
+            )
+
+        seed_demo_data()
+
+        logger.info(
+            "Synthetic public demonstration data initialized"
+        )
 
     logger.info(
         "SQLite database initialized successfully"
@@ -57,6 +111,20 @@ async def lifespan(app: FastAPI):
     logger.info(
         "AI analysis repository initialized successfully"
     )
+
+    # Public demo uses synthetic history only.
+    if PUBLIC_DEMO_MODE:
+        for snapshot in generate_demo_history():
+            database.save_metrics(snapshot)
+
+        logger.info("Synthetic monitoring history initialized")
+
+        try:
+            yield
+        finally:
+            logger.info("Public demo API stopped")
+
+        return
 
     # Initialize automatic metrics collector
     collector = MetricsCollector(interval=10)
@@ -111,6 +179,11 @@ app = FastAPI(
 # ==========================================
 # CORS CONFIGURATION
 # ==========================================
+
+# Activate endpoint restrictions only in public demo mode
+if PUBLIC_DEMO_MODE:
+    app.add_middleware(PublicDemoSecurityMiddleware)
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -222,6 +295,9 @@ def health() -> dict:
 @app.get("/metrics", tags=["Monitoring"])
 def metrics() -> dict:
 
+    if PUBLIC_DEMO_MODE:
+        return collect_demo_metrics()
+
     return collect_metrics()
 # ==========================================
 # PROMETHEUS METRICS EXPORTER
@@ -266,9 +342,31 @@ def metrics_history(
     )
 ) -> dict:
 
-    history = database.get_metrics_history(
-        limit=limit
-    )
+    if PUBLIC_DEMO_MODE:
+        snapshots = generate_demo_history()
+        history = []
+
+        for index, snapshot in enumerate(snapshots, start=1):
+            values = snapshot["metrics"]
+
+            history.append({
+                "id": index,
+                "timestamp": snapshot["timestamp"],
+                "cpu_usage": values["cpu"]["usage_percent"],
+                "memory_usage": values["memory"]["usage_percent"],
+                "disk_usage": values["disk"]["usage_percent"],
+                "cpu_status": values["cpu"]["status"],
+                "memory_status": values["memory"]["status"],
+                "disk_status": values["disk"]["status"],
+                "overall_status": snapshot["status"],
+            })
+
+        history = list(reversed(history))[:limit]
+
+    else:
+        history = database.get_metrics_history(
+            limit=limit
+        )
 
     return {
         "total_records": len(history),
@@ -289,6 +387,9 @@ def metrics_history(
 )
 def application_health() -> dict:
 
+    if PUBLIC_DEMO_MODE:
+        return get_demo_application_health()
+
     return check_application()
 
 
@@ -304,6 +405,9 @@ def get_logs(
         le=200
     )
 ) -> dict:
+
+    if PUBLIC_DEMO_MODE:
+        return get_demo_logs(limit)
 
     if not LOG_FILE.exists():
 
@@ -665,6 +769,9 @@ def database_statistics() -> dict:
 @app.get("/settings", tags=["Settings"])
 def settings() -> dict:
     """Return read-only application configuration."""
+    if PUBLIC_DEMO_MODE:
+        return get_demo_settings(app.version)
+
 
     collector = getattr(
         app.state,

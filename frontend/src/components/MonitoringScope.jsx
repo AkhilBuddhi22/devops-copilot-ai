@@ -1,3 +1,4 @@
+import { PUBLIC_DEMO_MODE } from '../config/demo'
 import { Server, Container, Monitor, Info } from 'lucide-react'
 
 function MonitoringScope({ environment }) {
@@ -77,7 +78,9 @@ function MonitoringScope({ environment }) {
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-400" />
 
         <p className="text-xs leading-relaxed text-slate-400">
-          {isDocker
+          {PUBLIC_DEMO_MODE
+            ? 'Resource metrics are simulated for demonstration purposes and do not represent real infrastructure.'
+            : isDocker
             ? 'Resource metrics reflect the Linux environment visible to the backend container. They may differ from Windows host utilization and container-specific resource limits.'
             : 'Resource metrics reflect the operating system environment visible to the backend monitoring process.'}
         </p>
