@@ -1,3 +1,4 @@
+import { PUBLIC_DEMO_MODE } from '../config/demo'
 import { Monitor } from 'lucide-react'
 
 import HistoricalMetrics from '../components/HistoricalMetrics'
@@ -31,9 +32,9 @@ function Monitoring() {
 
         <p className="mt-2 text-sm text-slate-400">
 
-          Track CPU, memory and disk performance using
-
-          continuously collected historical system metrics.
+          {PUBLIC_DEMO_MODE
+            ? 'Explore simulated CPU, memory and disk performance using synthetic historical metrics.'
+            : 'Track CPU, memory and disk performance using continuously collected historical system metrics.'}
 
         </p>
 

@@ -1,3 +1,4 @@
+import { PUBLIC_DEMO_MODE } from '../config/demo'
 import {
   Activity,
   HeartPulse,
@@ -247,7 +248,7 @@ function ApplicationHealth() {
         <div>
 
           <h2 className="font-semibold text-blue-400">
-            Session-Based Application Monitoring
+            {PUBLIC_DEMO_MODE ? 'Session-Based Simulated Application Monitoring' : 'Session-Based Application Monitoring'}
           </h2>
 
           <p className="mt-2 text-sm leading-relaxed text-slate-400">
@@ -327,7 +328,7 @@ function ApplicationHealth() {
 
             <Activity size={18} />
 
-            Application monitoring active
+            {PUBLIC_DEMO_MODE ? 'Simulated application monitoring active' : 'Application monitoring active'}
 
           </div>
 

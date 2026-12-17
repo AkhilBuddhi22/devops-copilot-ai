@@ -1,3 +1,4 @@
+import { PUBLIC_DEMO_MODE } from '../config/demo'
 import { useState } from 'react'
 
 import {
@@ -153,7 +154,7 @@ function HistoricalMetrics() {
 
                 ? 'Connecting'
 
-                : 'Live historical monitoring'}
+                : (PUBLIC_DEMO_MODE ? 'Simulated historical monitoring' : 'Live historical monitoring')}
 
           </div>
 

@@ -1,3 +1,4 @@
+import { PUBLIC_DEMO_MODE } from '../config/demo'
 import {
   Cpu,
   MemoryStick,
@@ -96,7 +97,7 @@ function Dashboard() {
             <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
 
             <p className="text-sm text-emerald-400">
-              Live monitoring active. Refreshes automatically.
+              {PUBLIC_DEMO_MODE ? 'Simulated monitoring active. Refreshes automatically.' : 'Live monitoring active. Refreshes automatically.'}
             </p>
 
           </div>

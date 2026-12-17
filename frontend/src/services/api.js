@@ -1,3 +1,13 @@
+import { PUBLIC_DEMO_MODE } from '../config/demo'
+
+function assertLocalMode() {
+  if (PUBLIC_DEMO_MODE) {
+    throw new Error(
+      'This operation is unavailable in public demo mode.'
+    )
+  }
+}
+
 import axios from 'axios'
 
 // ==========================================
@@ -31,6 +41,8 @@ export async function getMetrics() {
 }
 
 export async function collectMetrics() {
+  assertLocalMode()
+
   const response = await api.post('/metrics/collect')
   return response.data
 }
@@ -87,6 +99,8 @@ export async function getIncidentDetails(incidentId) {
 }
 
 export async function detectIncidents() {
+  assertLocalMode()
+
   const response = await api.post(
     '/incidents/detect',
     null,
@@ -101,6 +115,8 @@ export async function detectIncidents() {
 // ==========================================
 
 export async function generateIncidentAnalysis(incidentId) {
+  assertLocalMode()
+
   const response = await api.post(
     `/incidents/${encodeURIComponent(incidentId)}/analyze`,
     null,

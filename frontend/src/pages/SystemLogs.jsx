@@ -1,3 +1,4 @@
+import { PUBLIC_DEMO_MODE } from '../config/demo'
 import { useState } from 'react'
 
 import {
@@ -240,13 +241,19 @@ export default function SystemLogs() {
 
           <div>
             <h2 className="font-semibold text-blue-300">
-              Recent Application Logs
+              {PUBLIC_DEMO_MODE ? 'Synthetic Application Logs' : 'Recent Application Logs'}
             </h2>
 
             <p className="mt-2 text-sm leading-relaxed text-slate-400">
-              This viewer retrieves the latest {logLimit}{' '}
+              {PUBLIC_DEMO_MODE ? (
+                `This viewer displays ${logLimit} synthetic log entries generated for demonstration purposes.`
+              ) : (
+                <>
+                  This viewer retrieves the latest {logLimit}{' '}
               log entries from the active application
               log file.
+                </>
+              )}
             </p>
 
             <p className="mt-2 text-sm leading-relaxed text-slate-400">
@@ -257,8 +264,9 @@ export default function SystemLogs() {
             </p>
 
             <p className="mt-2 text-xs text-slate-500">
-              Rotated log files and complete historical
-              archives are not included.
+              {PUBLIC_DEMO_MODE
+                ? 'No real operational log files are exposed.'
+                : 'Rotated log files and complete historical archives are not included.'}
             </p>
           </div>
 
@@ -322,7 +330,7 @@ export default function SystemLogs() {
             <CheckCircle2 className="h-5 w-5 text-emerald-400" />
 
             <p className="text-sm font-medium text-emerald-400">
-              Log monitoring active
+              {PUBLIC_DEMO_MODE ? 'Synthetic log feed active' : 'Log monitoring active'}
             </p>
 
           </div>
